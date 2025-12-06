@@ -1,5 +1,5 @@
 from dotenv import load_dotenv
-from pydantic import BaseModel, PostgresDsn
+from pydantic import BaseModel
 from pydantic_settings import (
     BaseSettings,
     SettingsConfigDict,
@@ -26,24 +26,6 @@ class ApiPrefix(BaseModel):
     v1: ApiV1Prefix = ApiV1Prefix()
 
 
-class DataBaseConfig(BaseModel):
-    url: str
-    echo: bool = False
-    echo_pool: bool = False
-    pool_pre_ping: bool = True
-    max_overflow: int = 10
-    pool_size: int = 50
-    pool_recycle: int = 600
-
-    naming_conventions: dict[str, str] = {
-        "ix": "ix_%(column_0_label)s",
-        "uq": "uq_%(table_name)s_%(column_0_name)s",
-        "ck": "ck_%(table_name)s_%(constraint_name)s",
-        "pk": "pk_%(table_name)s",
-        "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
-    }
-
-
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -67,7 +49,6 @@ class Settings(BaseSettings):
 
     run: RunModel = RunModel()
     api: ApiPrefix = ApiPrefix()
-    db: DataBaseConfig
 
 
 settings = Settings()

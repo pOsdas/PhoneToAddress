@@ -25,7 +25,7 @@ async def read_phone(phone: str):
 
 
 @router.post(
-    "",
+    "/",
     status_code=status.HTTP_201_CREATED,
     response_model=PhoneOut,
     responses={409: {"description": "Conflict"}}
