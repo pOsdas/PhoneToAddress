@@ -11,7 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.future import select
 
-from app.core.models import db_helper, User
+from app.core.models.db_helper import db_helper
+from app.core.models.user import User
 from app.api.api_v1.schemas.user import CreateUser, ReadUser, UserSchema, UserUpdateSchema
 from .crud import get_user, get_all_users, get_user_by_email
 

@@ -102,7 +102,7 @@ class DatabaseHelper:
                 print(f"PostgreSQL ещё не готов (попытка {attempt}/10): {e}")
                 await asyncio.sleep(2)
 
-    raise RuntimeError("Не удалось подключиться к PostgreSQL для создания базы данных.")
+        raise RuntimeError("Не удалось подключиться к PostgreSQL для создания базы данных.")
 
 
 db_helper = DatabaseHelper(
