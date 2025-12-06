@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     AsyncSession
 )
+from sqlalchemy import text
 
 from app.core.config import settings
 
@@ -47,6 +48,17 @@ class DatabaseHelper:
             except Exception as e:
                 print(f"Ошибка в сессии: {e}")
                 raise
+
+    async def ping(self) -> bool:
+        try:
+            async with self.engine.connect() as conn:
+                await conn.execute(
+                    text("SELECT 1"),
+                    execution_options={"isolation_level": "AUTOCOMMIT"},
+                )
+            return True
+        except Exception:
+            return False
 
     @staticmethod
     async def create_db_if_not_exists():

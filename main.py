@@ -10,6 +10,7 @@ from app.core.config import settings
 from app.core.models import Base
 from app.api import router as app_router
 from app.core.models.db_helper import db_helper
+from app.core.redis_client import redis_client, ping_redis
 
 
 @asynccontextmanager
@@ -27,38 +28,60 @@ async def lifespan(app: FastAPI):
     await db_helper.dispose()
 
 
-auth_app = FastAPI(
+app = FastAPI(
     lifespan=lifespan
 )
 
-auth_app.add_middleware(
+app.add_middleware(
     SessionMiddleware,
     secret_key=settings.secret_key,
     https_only=False,
     same_site="lax",
 )
-auth_app.add_middleware(
+app.add_middleware(
     CORSMiddleware,
-    secret_key=settings.secret_key,
     allow_origins=["http://127.0.0.1:8000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-auth_app.include_router(router=app_router)
+app.include_router(router=app_router)
 
 
-@auth_app.get("/")
-def hello_index():
+@app.get("/", tags=["root"])
+async def root():
     return {
-        "message": "Hello"
+        "service": settings.project_name,
+        "version": settings.version,
+        "status": "ok",
     }
+
+
+@app.get("/health", tags=["health"])
+async def health():
+    """
+    Health check endpoint
+    """
+    try:
+        redis_ok = await redis_client.ping()
+    except Exception:
+        redis_ok = False
+
+    try:
+        db_ok = await db_helper.ping()
+    except Exception:
+        db_ok = False
+
+    if redis_ok is False or db_ok is False:
+        return {"redis": redis_ok, "db": db_ok, "status": "degraded"}, 503
+
+    return {"redis": redis_ok, "db": db_ok, "status": "ok"}
 
 
 if __name__ == "__main__":
     uvicorn.run(
-        "main:auth_app",
+        "main:app",
         host=settings.run.host,
         port=settings.run.port,
         reload=True
