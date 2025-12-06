@@ -12,13 +12,30 @@ from app.api import router as app_router
 from app.core.models.db_helper import db_helper
 from app.core.redis_client import redis_client, ping_redis
 
+RETRY_ATTEMPTS = 10
+RETRY_DELAY = 2.0
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # startup
-    loop = asyncio.get_event_loop()
-    with ThreadPoolExecutor() as executor:
-        await loop.run_in_executor(executor, db_helper.create_db_if_not_exists)
+    try:
+        await db_helper.create_db_if_not_exists()
+    except Exception as e:
+        print("create_db_if_not_exists error:", e)
+
+    db_ready = False
+    for attempt in range(1, RETRY_ATTEMPTS + 1):
+        try:
+            if await db_helper.ping():
+                db_ready = True
+                break
+        except Exception as e:
+            print(f"DB ping failed (attempt {attempt}/{RETRY_ATTEMPTS}): {e}")
+        await asyncio.sleep(RETRY_DELAY)
+
+    if not db_ready:
+        raise RuntimeError("Database is not available after retries")
 
     async with db_helper.engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -64,7 +81,7 @@ async def health():
     Health check endpoint
     """
     try:
-        redis_ok = await redis_client.ping()
+        redis_ok = await ping_redis()
     except Exception:
         redis_ok = False
 
