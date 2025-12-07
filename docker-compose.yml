@@ -1,0 +1,19 @@
+services:
+  backend:
+    container_name: backend
+    build: .
+    env_file:
+      - '.env'
+    ports:
+      - "8000:8000"
+    command: bash -c "uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+    restart: always
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:6
+    container_name: pta_redis
+    env_file:
+      - .env
+    restart: always

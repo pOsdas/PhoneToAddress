@@ -35,7 +35,7 @@ async def root():
     }
 
 
-@app.get("/health", tags=["health"])
+@app.get("/health/", tags=["health"])
 async def health():
     """
     Health check endpoint

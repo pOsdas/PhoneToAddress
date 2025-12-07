@@ -4,12 +4,8 @@ from pydantic_settings import (
     BaseSettings,
     SettingsConfigDict,
 )
-from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-env_path = BASE_DIR / ".env"
-
-load_dotenv(env_path, encoding='utf-8', override=True)
+load_dotenv('.env', encoding='utf-8', override=True)
 
 
 class RunModel(BaseModel):
@@ -38,14 +34,17 @@ class Settings(BaseSettings):
     version: str
     secret_key: str
     debug: bool = False
+    docker: bool = True
 
     # Redis
-    redis_url: str = "redis://localhost:6379/0"
+    redis_host: str
+    redis_port: int
+    redis_db: int
 
     # Security
     session_https_only: bool = False
     session_same_site: str = "lax"
-    cors_allow_origins: str
+    cors_allow_origins: list[str]
 
     run: RunModel = RunModel()
     api: ApiPrefix = ApiPrefix()
